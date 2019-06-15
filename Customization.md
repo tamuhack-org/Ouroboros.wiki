@@ -1,4 +1,4 @@
-Ouroboros was designed with as much customization in mind as possible. We've tried our best to make it as easy as possible to quickly and effectively swap out settings, strings, and styling with minimal intervention. There are a few places where unfortunately, we couldn't make that happen, but we'll highlight those and how to customize those tricky bits to make your life easier.
+Ouroboros was designed with customization in mind. We've tried our best to make it as easy as possible to quickly and effectively swap out settings, strings, and styling with minimal intervention. There are a few places where unfortunately, we couldn't make that happen, but we'll highlight those and how to customize those tricky bits to make your life easier.
 
 ## Strings and Settings
 The most fundamental changes that you'll need to make to suit the application to your own needs include:
