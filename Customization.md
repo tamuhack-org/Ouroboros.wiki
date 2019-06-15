@@ -11,4 +11,9 @@ These (and other) settings can be found in [`ouroboros/ouroboros/settings/custom
 
 ## Emails (TRICKY)
 
+### Hard-Coded Strings
+There are a few emails that Ouroboros defers to Django to handle. Rather than re-invent the wheel, we deferred to Django to handle the password reset process. However, because Django doesn't provide context to emails by default, we hard-coded the name of our event in `password_reset_email.html` twice. You can just change the HTML  here, and the email will be fixed.
+
+### Styling
+
 ## Templates
