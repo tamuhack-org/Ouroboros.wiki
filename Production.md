@@ -8,6 +8,7 @@ For TAMUhack-specific reasons, this Django application (and all of its static fi
 | [Google Cloud Build](https://cloud.google.com/build/)                   | [Automatically deploys application code](deployment).                                                                                            |
 | [Google Key Management Service](https://cloud.google.com/kms/)          | Hosts cryptographic keys used to encrypt/decrypt our [machine user account](https://developer.github.com/v3/guides/managing-deploy-keys/)'s SSH credentials. |
 | [Google Container Registry](https://cloud.google.com/gcr/)              | Hosts the project's Dockerfiles.                                                                                                                             |
+
 We're going to walk through how to set up a GCP project to deploy Ouroboros on. Get comfortable.
 
 **Please note**: Performing the following instructions will consume a small part of your GCP credit and possibly charge you money.
@@ -70,4 +71,5 @@ You're not done yet! You need to make a service account for your project that ca
 6. Before you finish creating this service account, please click the **CREATE KEY** button at the bottom of the page. Read the warning carefully; you won't be able to get this file again, so make sure you stash it somewhere! Download it as JSON. **This file grants permission to anybody who possesses it to use your production Cloud SQL database, so don't push it to GitHub**.
 7. Store that file somewhere, we'll need it later. I'm going to name it `cloudsql-proxy-creds.json`.
 
-You're done setting up Cloud SQL!
+You're done setting up Cloud SQL! Time to move on to the next step.
+
