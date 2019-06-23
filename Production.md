@@ -42,13 +42,13 @@ In development, the Django application stores hacker data locally in a SQLite ta
 
 **If you don't want/need a managed database, you can skip this step, but we assume you know what you're doing.**
 
-## Actions to Take
+### Actions to Take
 
-### Setting Up the Database
+#### Setting Up the Database
 1. Go ahead and navigate to [Cloud SQL](https://console.cloud.google.com/sql/instances) in the GCP Cloud Console (the previous link will take you there directly, just select your project).
 2. Create a new instance.
 3. Choose the PostgreSQL engine. (This choice is perfectly arbitrary, but our production settings are configured to use PostgreSQL).
-4. Pick an instance ID. (I've chosen `ouroboros`), 
+4. Pick an instance ID. (I've chosen `ouroboros`)
 5. You can choose whether to generate or manually create a password. **Note that if you generate it, you won't be able to see it again, so copy it down!**
 6. Pick a location that best suits you. Because TAMUhack is closer to `us-central` than `us-east` or `us-west`, I picked `us-central`. The zone is for even more fine-tuning, but I left it as the default.
 7. Use whatever PostgreSQL version you want. Since this is a really important application, I chose to use the latest version that wasn't labeled as beta.
@@ -58,7 +58,7 @@ To create a database, our instance needs to be fully constructed, so wait for th
 
 9. Go to the `DATABASES` tab of your newly-created instance, and name your database. The name of the database **MUST** be the same as the name of the database listed in the Django settings file. For us, that means the database was named `ouroboros`.
 
-### Creating a Service Account
+#### Creating a Service Account
 You're not done yet! You need to make a service account for your project that can access your database outside of production (so that way you can check that your production settings actually work before you deploy). This service account is also used in the [deployment instructions](deployment), so you DEFINITELY need to do this!
 
 1. Navigate to the [Service Accounts](https://console.cloud.google.com/iam-admin/serviceaccounts) (direct link) pane of IAM & Admin.
