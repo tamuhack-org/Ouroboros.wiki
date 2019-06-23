@@ -73,3 +73,26 @@ You're not done yet! You need to make a service account for your project that ca
 
 You're done setting up Cloud SQL! Time to move on to the next step.
 
+## Creating a Cloud Storage Bucket
+
+### What's this?
+This Django application uses Cloud Storage for two reasons:
+
+#### Hosting Static Files
+[In development, Django will serve your static files as a convenience](https://docs.djangoproject.com/en/2.2/howto/static-files/#serving-static-files-during-development). However, according to the docs, in production, Django will not serve those static files for security reasons. However, they provide a number of different solutions to the problem, one of which is [serving static files from a cloud service](https://docs.djangoproject.com/en/2.2/howto/static-files/deployment/#serving-static-files-from-a-cloud-service-or-cdn). The example in their docs is for Amazon's S3, but Google's Cloud Storage can (and often is used to) do the same thing.
+
+#### Hosting Uploaded Files
+During the application process, hackers will upload their resumes. We can't store these resumes in our database, so we instead upload them to a private Google Cloud Storage bucket, where we can see them later. This is accomplished through the use of [`django-storages`](https://django-storages.readthedocs.io/en/latest/backends/gcloud.html).
+
+### Actions to Take
+
+#### Creating a Bucket for Resumes
+
+1. Navigate to [Google Cloud Storage](https://console.cloud.google.com/storage/browser) and click the `Create bucket` button.
+2. Name your bucket. This name is unique across all of Google Cloud, even when deleted. Pick wisely.
+3. The storage class impacts how quickly these files are retrieved. `Nearline` and `Coldline` are for infrequently-accessed files, whereas the `Regional`s are for frequently-accessed files. I picked `Regional`.
+4. I picked `us-central1` for the bucket location.
+5. Any file in this bucket (which is any hacker's resume) should be treated exactly the same, so choose `Bucket Policy Only`.
+6. Choose `Google-managed key` (which requires no configuration)
+7. Whether or not you set a retention policy is up to you. I chose to not set one.
+8. Create the bucket.
