@@ -5,7 +5,7 @@ For TAMUhack-specific reasons, this Django application (and all of its static fi
 | [Google Kubernetes Engine](https://cloud.google.com/kubernetes-engine/) | Hosts the live Django application.                                                                                                                           |
 | [Google Cloud Storage](https://cloud.google.com/storage/)               | Hosts static (CSS/JS) and hacker-uploaded files.                                                                                                             |
 | [Google Cloud SQL](https://cloud.google.com/sql/)                       | Hosts the application database.                                                                                                                              |
-| [Google Cloud Build](https://cloud.google.com/build/)                   | [Automatically deploys application code](deployment).                                                                                            |
+| [Google Cloud Build](https://cloud.google.com/build/)                   | [Automatically deploys application code](deployment).                                                                                                        |
 | [Google Key Management Service](https://cloud.google.com/kms/)          | Hosts cryptographic keys used to encrypt/decrypt our [machine user account](https://developer.github.com/v3/guides/managing-deploy-keys/)'s SSH credentials. |
 | [Google Container Registry](https://cloud.google.com/gcr/)              | Hosts the project's Dockerfiles.                                                                                                                             |
 
@@ -71,6 +71,7 @@ You're not done yet! You need to make a service account for your project that ca
 6. Before you finish creating this service account, please click the **CREATE KEY** button at the bottom of the page. Read the warning carefully; you won't be able to get this file again, so make sure you stash it somewhere! Download it as JSON. **This file grants permission to anybody who possesses it to use your production Cloud SQL database, so don't push it to GitHub**.
 7. Store that file somewhere, we'll need it later. I'm going to name it `cloudsql-proxy-creds.json`.
 
+
 You're done setting up Cloud SQL! Time to move on to the next step.
 
 ## Creating a Cloud Storage Bucket
@@ -91,8 +92,33 @@ During the application process, hackers will upload their resumes. We can't stor
 1. Navigate to [Google Cloud Storage](https://console.cloud.google.com/storage/browser) and click the `Create bucket` button.
 2. Name your bucket. This name is unique across all of Google Cloud, even when deleted. Pick wisely.
 3. The storage class impacts how quickly these files are retrieved. `Nearline` and `Coldline` are for infrequently-accessed files, whereas the `Regional`s are for frequently-accessed files. I picked `Regional`.
-4. I picked `us-central1` for the bucket location.
+4. I picked `us-central1` for the bucket location, since it's closest to Texas.
 5. Any file in this bucket (which is any hacker's resume) should be treated exactly the same, so choose `Bucket Policy Only`.
 6. Choose `Google-managed key` (which requires no configuration)
 7. Whether or not you set a retention policy is up to you. I chose to not set one.
 8. Create the bucket.
+
+#### Creating a Bucket for Static Files (Requires `gcloud`)
+This bucket will host the CSS/JS required for the Django application, so the bucket needs to be **accessible to the public** and **read-only**.
+1. Create a GCS bucket with a name of your choice using the following command. Note that `gsutil` is pre-installed when you install the Google Cloud SDK.
+    ```bash
+    gsutil mb gs://<YOUR STATIC FILES BUCKET NAME HERE> 
+    ```
+2. Set the bucket to be accessible by the public, and make sure that it's read-only to them:
+   ```bash
+   gsutil defacl set public-read gs://<YOUR STATIC FILES BUCKET NAME HERE>
+   ```
+3. Now collect all of the Django static files into one directory:
+   ```bash
+   python manage.py collectstatic
+   ```
+4. Upload the collected static files to our new bucket:
+   ```bash
+   # The directory after -R will depend on the setting 
+   # STATIC_ROOT found in settings/base.py
+   gsutil rsync -R public/ gs://<YOUR STATIC FILES BUCKET NAME HERE>
+   ```
+5. If you now go to [Google Cloud Storage in the Cloud Console](https://console.cloud.google.com/storage/browser), you should see a new bucket for your static files!
+
+
+That's it for Google Cloud Storage!
