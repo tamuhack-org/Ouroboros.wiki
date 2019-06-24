@@ -29,6 +29,7 @@ As a project owner, Google lets you selectively enable which APIs your project i
 The APIs we'll need to enable are:
 - [Cloud Build](https://console.cloud.google.com/flows/enableapi?apiid=cloudbuild.googleapis.com&redirect=https:%2F%2Fcloud.google.com%2Fcloud-build%2Fdocs%2Fquickstart-docker&_ga=2.124921354.-1461260141.1560643952)
 - [Cloud SQL](https://console.cloud.google.com/flows/enableapi?apiid=sqladmin&redirect=https:%2F%2Fconsole.cloud.google.com&_ga=2.171058464.-1461260141.1560643952)
+- [Cloud KMS](https://console.cloud.google.com/security/kms/)
 
 ### Notes
 If you navigate to a page on the Cloud Console as part of these instructions, and you are asked to enable an API that I haven't listed above, please open an issue on the application repository.
