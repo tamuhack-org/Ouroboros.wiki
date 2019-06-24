@@ -69,7 +69,7 @@ You're not done yet! You need to make a service account for your project that ca
    2. For more reading, please check out [About the Cloud SQL Proxy](https://cloud.google.com/sql/docs/postgres/sql-proxy). You can switch the docs between MySQL and PostgreSQL to suit your specific DB type.
 5. You should now be able to grant permissions to the service account you want to create. Since this service account is going to allow developers to connect to our managed Cloud SQL instance remotely, I chose to give it `Cloud SQL Client` permissions.
 6. Before you finish creating this service account, please click the **CREATE KEY** button at the bottom of the page. Read the warning carefully; you won't be able to get this file again, so make sure you stash it somewhere! Download it as JSON. **This file grants permission to anybody who possesses it to use your production Cloud SQL database, so don't push it to GitHub**.
-7. Store that file somewhere, we'll need it later. I'm going to name it `cloudsql-proxy-creds.json`.
+7. Store that file somewhere, we'll need it for [deployment](deployment). I'm going to name it `cloudsql-proxy-creds.json`.
 
 
 You're done setting up Cloud SQL! Time to move on to the next step.
@@ -98,6 +98,17 @@ During the application process, hackers will upload their resumes. We can't stor
 7. Whether or not you set a retention policy is up to you. I chose to not set one.
 8. Create the bucket.
 
+#### Giving Django Access to the Bucket
+Django uses `django-storages` in production to read and write files to Google Cloud Storage. We'll need to give it access to the bucket, and for that, we'll need a service account.
+
+1. Navigate to the [Service Accounts](https://console.cloud.google.com/iam-admin/serviceaccounts) page on Google Cloud Console. 
+2. Click the big `CREATE SERVICE ACCOUNT` button.
+3. Give the service account a descriptive name. I chose `django-storages`.
+4. Give the service account a description. I chose "Gives django-storages permission to read/write to resume bucket".
+5. I gave the service account two roles: `Storage Object Creator`, and `Storage Object Viewer`. This enables the service account to create and view objects in a bucket.
+6. Before you finish creating this service account, please click the **CREATE KEY** button at the bottom of the page. Read the warning carefully; you won't be able to get this file again, so make sure you stash it somewhere! Download it as JSON. **This file grants permission to anybody who possesses it to this bucket, so don't push it to GitHub**.
+7. Store that file somewhere, we'll need it for [deployment](deployment). I'm going to name it `django-storages-creds.json`.
+
 #### Creating a Bucket for Static Files (Requires `gcloud`)
 This bucket will host the CSS/JS required for the Django application, so the bucket needs to be **accessible to the public** and **read-only**.
 1. Create a GCS bucket with a name of your choice using the following command. Note that `gsutil` is pre-installed when you install the Google Cloud SDK.
@@ -118,7 +129,11 @@ This bucket will host the CSS/JS required for the Django application, so the buc
    # STATIC_ROOT found in settings/base.py
    gsutil rsync -R public/ gs://<YOUR STATIC FILES BUCKET NAME HERE>
    ```
-5. If you now go to [Google Cloud Storage in the Cloud Console](https://console.cloud.google.com/storage/browser), you should see a new bucket for your static files!
+5. If you now go to [Google Cloud Storage in the Cloud Console](https://console.cloud.google.com/storage/browser), you should see a new bucket for your static files.
+6. Lastly, you'll need to change the `STATIC_URL` setting in the Django settings to point to your new bucket:
 
+```python
+STATIC_URL = "http://storage.googleapis.com/<YOUR STATIC FILES BUCKET NAME HERE>/"
+```
 
 That's it for Google Cloud Storage!
