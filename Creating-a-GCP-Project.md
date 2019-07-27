@@ -1,2 +1,0 @@
-**Prerequisites**: 
-- The [Google Cloud SDK](https://cloud.google.com/sdk/quickstarts) is used for some parts of these instructions. Please follow the instructions on your respective "Quickstart" page. I'll annotate the steps that involve `gcloud` for clarity.
