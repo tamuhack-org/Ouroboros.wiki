@@ -3,9 +3,9 @@
 This page is designed for tech organizers hoping to get a deeper understanding of how the different entities in the system relate to one another.
 
 For reference:
-
-| **FK**  | Foreign Key  |
+| Abbreviation         | Meaning              |
 |---------|--------------|
+| **FK**  | Foreign Key  |
 | **M2M** | Many-to-Many |
 | **1:1** | One-to-One   |
 
