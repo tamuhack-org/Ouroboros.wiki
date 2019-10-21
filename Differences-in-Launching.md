@@ -38,11 +38,21 @@ server {
 }
 ```
 
+### Create Folders for Volumes (NEW)
+Create two new folders where we'll store our data:
+```bash
+mkdir db
+mkdir resumes
+```
+
 ### Boot it up!
 
 ```bash
-sudo docker run -d -p <PROJECT_SERVER_PORT>:<EXPOSED_PORT> --rm <CONTAINER_NAME> # You can get CONTAINER_NAME from the GCP Container Registry for the latest version of your project
-sudo systemctl start nginx # Tell the server to start using Nginx
+docker run \
+-v db:/db -v resumes:/resumes
+-e MAILGUN_API_KEY=<MAILGUN_API_KEY> -e SECRET_KEY=<SECRET_KEY> \
+-d -p 8080:8080 --rm <CONTAINER_NAME> # You can get CONTAINER_NAME from the GCP Container Registry for the latest version of your project
+sudo systemctl restart nginx # Tell the server to start using Nginx
 ```
 
 You should be done! If your server relies on environment variables, we'll detail those soon.
