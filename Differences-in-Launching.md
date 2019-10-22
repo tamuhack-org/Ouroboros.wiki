@@ -1,9 +1,17 @@
 The registration system is a little more time-intensive to launch than other TAMUhack apps, so the detailed instructions for launching will be detailed here.  The instructions are quite similar to the [normal instructions for launching a TAMUhack application](https://github.com/tamuhack-org/hoot/wiki/Deploying-a-new-Project/), but require the creation of [Docker Volumes](https://docs.docker.com/v17.09/engine/admin/volumes/volumes/) for persistent storage of student resumes and for the DB.
 
+All of TAMUhack runs on Google Cloud Platform (GCP), specifically on Google Compute Engine (GCE), which, from a high-level, allows us to create Ubuntu machines that we can then configure into servers. This guide assumes that your project is containerized using Docker. If you don't already have access, you'll need to be granted access to the GCP by somebody who has administrative privileges on it. Ask an existing dev lead.
+
 ## VM Specification (Same)
 What kind of machine do we want to create/pay for?
 - **OS**: Latest Ubuntu (at time of writing, 19.04)
 - **Machine Type**: `n1-standard-1` (which has 1 vCPU, and 3.75GB of memory)
+
+### Create the VM
+Using Google Cloud Console, create the GCE VM according to the specifications above. **If you're ready to release your new app to the public, you'll need to [reserve a static external IP address](https://cloud.google.com/compute/docs/ip-addresses/reserve-static-external-ip-address) for your VM. Keep note of this IP address, we'll need to point to it using DNS!
+
+## SSH in
+SSH into the newly-created VM using one of their provided methods (using the `gcloud` command is recommended).
 
 ### Install Dependencies (Same)
 ```bash
@@ -22,35 +30,45 @@ ACCESS_TOKEN=$(curl -H 'Metadata-Flavor: Google' $SVC_ACCT/token \
 sudo docker login -u oauth2accesstoken -p $ACCESS_TOKEN https://gcr.io
 ```
 
-### Nginx Port Forwarding Setup (Same)
+### Copy Static Assets (NEW)
+Production Django does not [like to serve static files](https://docs.djangoproject.com/en/dev/howto/static-files/), so we need to copy Django's static assets so they can be served by Nginx. Here's how it works (this uses the [`gcloud compute scp`](https://cloud.google.com/sdk/gcloud/reference/compute/scp) command, no other known way exists to do this):
+
+1. Collect all of the static files into one directory using the [`collectstatic`](https://docs.djangoproject.com/en/dev/ref/contrib/staticfiles/#django-admin-collectstatic) management command:
+```bash
+python3 manage.py collectstatic
+```
+2. Copy the newly-created directory onto the Compute Engine VM at a specified point (I chose /www/public)
+```bash
+gcloud compute scp --recurse \                                                              
+--project "<GCP_PROJECT_NAME>" public root@<VM_NAME>:/www/public
+```
+3. You're done! You'll serve these static files when [port forwarding](#nginx-port-forwarding-setup-new).
+
+### Nginx Port Forwarding Setup (NEW)
 Open `/etc/nginx/sites-enabled/default` in your favorite text-editor (`nano`, `vim`, `vi`, etc.). We're going to change that file to look like the following:
 
 ```
 server {
-    listen 80;
-    server_name <SITE_NAME>
+    listen 80; # For HTTP traffic on the default port (port 80)...
+    server_name <example.com>; # ...That's looking for a website named <example.com>...
 
     location / {
-        proxy_set_header   X-Forwarded-For $remote_addr;
+        proxy_set_header   X-Forwarded-For $remote_addr; # ...Mark that traffic as being forwarded to a different server...
         proxy_set_header   Host $http_host;
-        proxy_pass         "http://127.0.0.1:8080";
+        proxy_pass         "http://127.0.0.1:<EXPOSED_PORT>"; # ...Which can be found here.
     }
+
+    # Serving static content
+    location /public/ { # For any requests that are looking for <example.com>/public/ ...
+        alias /www/public/; # ... give them the contents of the folder /www/public/
+    }
+
 }
 ```
 
-### Create Folders for Volumes (NEW)
-Create two new folders where we'll store our data:
-```bash
-mkdir db
-mkdir resumes
-```
-
-### Boot it up! (NEW)
+### Boot it up!
 
 ```bash
-docker run \
--v db:/db -v resumes:/resumes
--e MAILGUN_API_KEY=<MAILGUN_API_KEY> -e SECRET_KEY=<SECRET_KEY> \
--d -p 8080:8080 --rm <CONTAINER_NAME> # You can get CONTAINER_NAME from the GCP Container Registry for the latest version of your project
-sudo systemctl restart nginx # Tell the server to start using Nginx
+sudo docker run -d -p <PROJECT_SERVER_PORT>:<EXPOSED_PORT> --rm <CONTAINER_NAME> # You can get CONTAINER_NAME from the GCP Container Registry for the latest version of your project
+sudo systemctl start nginx # Tell the server to start using Nginx
 ```
