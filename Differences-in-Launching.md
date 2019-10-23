@@ -45,7 +45,7 @@ gcloud compute scp --recurse \
 3. You're done! You'll serve these static files when [port forwarding](#nginx-port-forwarding-setup-new).
 
 ### Set Up Resume Serving (NEW)
-We need to serve resumes so that administrators can export them and save them for later. Make a directory `resumes` in your home directory. We'll create a [Docker bind mount](https://docs.docker.com/storage/bind-mounts/) so that admins can view these later.
+We need to serve resumes so that administrators can export them and save them for later. Make a directory to hold resumes wherever you'd like. We'll create a [Docker bind mount](https://docs.docker.com/storage/bind-mounts/) so that admins can view these later, referring to this new directory as `<PATH_TO_RESUMES_DIR>`.
 
 ### Nginx Port Forwarding Setup (NEW)
 Open `/etc/nginx/sites-enabled/default` in your favorite text-editor (`nano`, `vim`, `vi`, etc.). We're going to change that file to look like the following:
