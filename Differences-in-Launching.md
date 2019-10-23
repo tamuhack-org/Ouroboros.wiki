@@ -1,7 +1,5 @@
 The registration system is a little more time-intensive to launch than other TAMUhack apps, so the detailed instructions for launching will be detailed here.  The instructions are quite similar to the [normal instructions for launching a TAMUhack application](https://github.com/tamuhack-org/hoot/wiki/Deploying-a-new-Project/), but require the creation of [Docker Volumes](https://docs.docker.com/v17.09/engine/admin/volumes/volumes/) and [Docker bind mounts](https://docs.docker.com/storage/bind-mounts/) for persistent storage of student resumes and for the DB.
 
-All of TAMUhack runs on Google Cloud Platform (GCP), specifically on Google Compute Engine (GCE), which, from a high-level, allows us to create Ubuntu machines that we can then configure into servers. This guide assumes that your project is containerized using Docker. If you don't already have access, you'll need to be granted access to the GCP by somebody who has administrative privileges on it. Ask an existing dev lead.
-
 ## VM Specification (Same)
 What kind of machine do we want to create/pay for?
 - **OS**: Latest Ubuntu (at time of writing, 19.04)
