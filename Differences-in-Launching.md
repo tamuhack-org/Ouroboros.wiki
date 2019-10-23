@@ -35,7 +35,7 @@ Production Django does not [like to serve static files](https://docs.djangoproje
 ```bash
 python3 manage.py collectstatic
 ```
-2. Copy the newly-created directory onto the Compute Engine VM at a specified point (I chose /www/public)
+2. Copy the newly-created directory onto the Compute Engine VM at a specified point (I chose `/www/public`)
 ```bash
 gcloud compute scp --recurse \                                                              
 --project "<GCP_PROJECT_NAME>" public root@<VM_NAME>:/www/public
