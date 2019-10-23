@@ -44,6 +44,9 @@ gcloud compute scp --recurse \
 ```
 3. You're done! You'll serve these static files when [port forwarding](#nginx-port-forwarding-setup-new).
 
+### Set Up Resume Serving (NEW)
+We need to serve resumes so that administrators can export them and save them for later. Make a directory `resumes` in your home directory. We'll create a [Docker bind mount](https://docs.docker.com/storage/bind-mounts/) so that admins can view these later.
+
 ### Nginx Port Forwarding Setup (NEW)
 Open `/etc/nginx/sites-enabled/default` in your favorite text-editor (`nano`, `vim`, `vi`, etc.). We're going to change that file to look like the following:
 
@@ -63,12 +66,16 @@ server {
         alias /www/public/; # ... give them the contents of the folder /www/public/
     }
 
+    # Serving resume content
+    location /resumes/ { # For any requests that are looking for <example.com>/resumes/ ...
+        alias <PATH_TO_RESUMES_DIR>; # ... give them the contents of the resumes directory
+
 }
 ```
 
 ### Boot it up!
 
 ```bash
-sudo docker run -d -p <PROJECT_SERVER_PORT>:<EXPOSED_PORT> --rm <CONTAINER_NAME> # You can get CONTAINER_NAME from the GCP Container Registry for the latest version of your project
+docker run -d -v db:/db --mount type=bind,source="<PATH_TO_RESUMES_DIR>",target=/resumes -e MAILGUN_API_KEY=<MAILGUN_API_KEY> -e SECRET_KEY=<SECRET_KEY> -p 8080:8080 <CONTAINER_NAME> # You can get CONTAINER_NAME from the GCP Container Registry for the latest version of your project
 sudo systemctl start nginx # Tell the server to start using Nginx
 ```
