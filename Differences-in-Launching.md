@@ -74,6 +74,38 @@ server {
 ### Boot it up!
 
 ```bash
-docker run -d -v db:/db --mount type=bind,source="<PATH_TO_RESUMES_DIR>",target=/resumes -e MAILGUN_API_KEY=<MAILGUN_API_KEY> -e SECRET_KEY=<SECRET_KEY> -p 8080:8080 <CONTAINER_NAME> # You can get CONTAINER_NAME from the GCP Container Registry for the latest version of your project
+docker run -d -v db:/db --mount type=bind,source="<PATH_TO_RESUMES_DIR>",target=/resumes -e MAILGUN_API_KEY=<MAILGUN_API_KEY> -e SECRET_KEY=<SECRET_KEY> -p 8080:8080 <IMAGE_NAME> # You can get IMAGE_NAME from the GCP Container Registry for the latest version of your project
 sudo systemctl start nginx # Tell the server to start using Nginx
 ```
+
+### Run Migrations (New)
+
+```bash
+docker ps # Note the output of this command. I recommend using the value "NAMES" column for the following
+docker exec -it <CONTAINER_NAME> python3 manage.py migrate --run-syncdb --settings=hiss.settings.deployment
+```
+
+### Setup Cronjob (NEW)
+There is [a management command](https://docs.djangoproject.com/en/2.2/howto/custom-management-commands/#management-commands-and-locales) that should be run every minute ([which expires applications that have missed their confirmation deadline](https://github.com/tamuhack-org/Ouroboros/blob/master/hiss/application/management/commands/expire.py)).
+
+To do this, we will need to set up [`cron`](https://en.wikipedia.org/wiki/Cron), a time-based job scheduler for Linux.
+
+```bash
+# Installing if not already on the machine
+sudo apt-get update
+sudo apt-get install cron
+```
+
+Now, we want to add a "cronjob" (a job that will be run on a scheduled basis). 
+
+```bash
+crontab -e
+```
+
+You should now be looking at a file with just comments in it. If you're familiar with crontab syntax, go ahead and schedule a job to run the following command as frequently (or infrequently) as you'd like:
+
+```bash
+/snap/bin/docker exec <CONTAINER_NAME> python3 manage.py expire --settings=hiss.settings.deployment
+```
+
+If you're _not_ familiar with crontab syntax, just go to [any online Crontab Generator](https://crontab-generator.org/), fill out the required information, and copy-paste the above command into the "command to run" box. You should ideally save your output to a file that _YOU_ can access, like `/home/<YOUR_USERNAME>/expiration.log`.
