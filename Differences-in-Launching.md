@@ -38,7 +38,7 @@ python3 manage.py collectstatic
 2. Copy the newly-created directory onto the Compute Engine VM at a specified point (I chose `/www/public`)
 ```bash
 gcloud compute scp --recurse \                                                              
---project "<GCP_PROJECT_NAME>" public root@<VM_NAME>:/www/public
+--project "<GCP_PROJECT_NAME>" public root@<VM_NAME>:/www/
 ```
 3. You're done! You'll serve these static files when [port forwarding](#nginx-port-forwarding-setup-new).
 
