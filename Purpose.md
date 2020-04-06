@@ -1,0 +1,1 @@
+We wanted to create an open-source, familiar, extensible hackathon registration system for hackathons to use and contribute to in a way to make the hacker's registration experience seamless.
